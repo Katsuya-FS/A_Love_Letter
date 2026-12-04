@@ -736,8 +736,8 @@
       </div>
     </div>
 
-    <button class="music" id="music" type="button" aria-pressed="false">
-      Music off
+    <button class="music" id="music" type="button" aria-pressed="true">
+      Music on
     </button>
 
     <div class="reader" id="reader">
@@ -849,7 +849,10 @@
             try {
               if (AudioFile) {
                 el = el || Object.assign(new Audio(AudioFile), { loop: true });
-                el.play();
+                el.play().catch(() => {
+                  on = false;
+                  syncMusic();
+                });
                 return;
               }
               if (!ctx) build();
@@ -893,7 +896,7 @@
       }
       function openLetter() {
         Envelope.classList.add("open");
-        if (!started) {
+        if (!started || !Music.on) {
           started = true;
           Music.start();
           syncMusic();
@@ -924,6 +927,10 @@
         Music.on ? Music.stop() : Music.start();
         syncMusic();
       });
+
+      started = true;
+      Music.start();
+      syncMusic();
 
       const Parts = [
         ["greet", Letter.greeting],
